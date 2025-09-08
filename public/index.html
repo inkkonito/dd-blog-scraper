@@ -1,277 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>DataDome Blog — Random Reader</title>
+  <meta charset="UTF-8" />
+  <title>DataDome Blog Reader</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <style>
-    /* DataDome-like palette */
-    :root {
-      --brand: #0b3b4a;
-      --brand-2: #0e5668;
-      --accent: #c7ff3d;
-      --bg: #092a35;
-      --card: #0f1b24;
-      --muted: #a3acc4;
-      --fg: #e6eaf3;
-      --border: #1f2a35;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;   /* apply Poppins everywhere */
-      background: radial-gradient(1100px 520px at 12% -10%, rgba(199,255,61,.18), transparent 40%),
-                  linear-gradient(180deg, var(--bg), var(--bg));
-      color: var(--fg);
-    }
-    header {
-      padding: 16px clamp(16px, 3vw, 32px);
-      border-bottom: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 16px;
-      align-items: center;
-      background: linear-gradient(180deg, var(--brand), var(--brand-2));
-    }
-    .logo { display: flex; align-items: center; gap: 12px; }
-    .logo img { height: 28px; width: auto; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
-    .logo span { font-weight: 700; letter-spacing: .2px; }
-    .controls-top { justify-self: end; display: flex; align-items: center; gap: 12px; }
-    .chip {
-      font-size: 12px; color: var(--fg);
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 999px; padding: 4px 10px;
-      background: rgba(255,255,255,.08);
-    }
-    button {
-      appearance: none; border: 1px solid rgba(0,0,0,.15);
-      background: linear-gradient(180deg, #2a3347, #1b2230);
-      color: white; padding: 10px 14px; border-radius: 12px; cursor: pointer;
-      font-weight: 600; letter-spacing: .2px;
-      box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
-      transition: transform .04s ease;
-    }
-    button:hover { transform: translateY(-1px); }
-    button:active { transform: translateY(0); }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .btn-accent {
-      background: linear-gradient(180deg, var(--accent), #9ddb2e);
-      color: #092a35;
-      border-color: rgba(0,0,0,.15);
-    }
+  <!-- Poppins -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    /* Layout: sidebar + main */
-    .layout {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 clamp(16px, 3vw, 32px);
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
+  <link rel="icon" href="/datadome-logo.png" />
+    <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/datadome-favicon.png" />
 
-    /* History sidebar */
-    .sidebar {
-      position: sticky; top: 16px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-      border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
-    }
-    .sidebar h3 {
-      margin: 0 0 10px 0; font-size: 14px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted);
-    }
-    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 70vh; overflow: auto; }
-    .history-item {
-      text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--fg); cursor: pointer;
-      display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center;
-    }
-    .history-item:hover { outline: 1px solid rgba(255,255,255,.08); }
-    .history-title { font-size: 13px; line-height: 1.35; }
-    .history-meta { font-size: 11px; color: var(--muted); }
-    .empty-small { font-size: 12px; color: var(--muted); padding: 6px; border: 1px dashed var(--border); border-radius: 8px; }
 
-    /* Main article card */
-    .card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-      border: 1px solid var(--border);
-      border-radius: 16px; padding: clamp(16px, 2.4vw, 28px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
-      min-height: 160px;
-    }
-    .meta { color: var(--muted); font-size: 14px; margin-bottom: 6px; display: flex; gap: 12px; flex-wrap: wrap; }
-    .title { margin: 0 0 10px 0; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.18; }
-    .url a { color: var(--accent); text-decoration: none; word-break: break-all; }
-    .url a:hover { text-decoration: underline; }
-    .article {
-      margin-top: 18px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: clamp(14px, 2vw, 20px);
-      color: #e1e6f2; line-height: 1.6; white-space: pre-wrap;
-    }
-    .empty { color: var(--muted); padding: 20px; border: 1px dashed var(--border); border-radius: 12px; background: rgba(0,0,0,.15); }
-
-    footer { color: var(--muted); padding: 24px; text-align: center; font-size: 13px; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
-  </style>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header>
-    <div class="logo">
-      <img src="/datadome-logo.png" alt="DataDome logo" />
-      <span>DataDome Blog — Random Reader</span>
+  <header class="topbar">
+    <div class="logo-wrap">
+      <img src="/datadome-logo.png" alt="DataDome" class="logo" />
+      <h1 class="brand">DataDome English Blog Random Article - Test your knowledge</h1>
     </div>
-    <div></div> <!-- spacer -->
-    <div class="controls-top">
-      <span class="chip" id="seenCount">Seen: 0</span>
-      <button id="btnNextTop" class="btn-accent">Read a new article</button>
+    <div class="header-controls">
+      <button id="btn-prev" class="btn btn-ghost">Previous</button>
+      <button id="btn-next" class="btn btn-primary">Read a new article</button>
     </div>
   </header>
 
-  <div class="layout">
-    <!-- Left: History -->
-    <aside class="sidebar">
-      <h3>History</h3>
-      <div id="history" class="history-list">
-        <div class="empty-small">No articles yet.</div>
-      </div>
+  <main class="grid">
+    <!-- History -->
+    <aside class="card panel" id="panel-history">
+      <h2 class="title">History</h2>
+      <ul id="history-list" class="history"></ul>
     </aside>
 
-    <!-- Right: Main article -->
-    <main id="root" class="card">
-      <div class="empty">Loading a random article…</div>
-    </main>
-  </div>
+    <!-- Article -->
+    <section class="card panel" id="panel-article">
+      <h2 class="title">Article</h2>
+      <div id="article-meta" class="meta"></div>
+      <div id="article-text" class="article-text">
+        <div class="spinner">AI Generating in progress…</div>
+      </div>
+    </section>
 
-  <footer>
-For internal use only. From SEs to World.
-  </footer>
+    <!-- Questions -->
+    <aside class="card panel" id="panel-qa">
+      <h2 class="title">Summary & Questions</h2>
+      <div id="summary-card" class="summary">
+        <div class="spinner">AI Generating in progress…</div>
+      </div>
+      <div id="qa-list" class="qa"></div>
+    </aside>
+  </main>
 
-  <script>
-    const root = document.getElementById('root');
-    const btnNextTop = document.getElementById('btnNextTop');
-    const seenBadge = document.getElementById('seenCount');
-    const historyEl = document.getElementById('history');
-
-    const seen = new Set();
-    const history = [];                 // array of article summaries (most recent first)
-    const cache = new Map();            // id -> full article payload
-    let lastArticle = null;
-
-    function setSeenBadge() {
-      seenBadge.textContent = 'Seen: ' + seen.size;
-    }
-
-    function escapeHtml(s='') {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function renderArticle(a) {
-      const date = a.date ? new Date(a.date).toISOString().slice(0,10) : null;
-      const safeText = escapeHtml(a.text || '');
-      root.innerHTML = `
-        <div class="meta">
-          ${date ? `<span>${date}</span>` : ''}
-          ${a.author ? `<span>By ${a.author}</span>` : ''}
-        </div>
-        <h2 class="title">${a.title || '(Untitled)'}</h2>
-        ${a.url ? `<div class="url"><a href="${a.url}" target="_blank" rel="noreferrer noopener">${a.url}</a></div>` : ''}
-        <div class="article">${safeText || '<em>(No content)</em>'}</div>
-      `;
-    }
-
-    function addToHistory(article) {
-      if (!article || !article.id) return;
-      // Prevent duplicates: remove existing entry if present, then unshift
-      const idx = history.findIndex(h => h.id === article.id);
-      if (idx !== -1) history.splice(idx, 1);
-      history.unshift({
-        id: article.id,
-        title: article.title || '(Untitled)',
-        date: article.date || null,
-        url: article.url || null
-      });
-      renderHistory();
-    }
-
-    function renderHistory() {
-      if (history.length === 0) {
-        historyEl.innerHTML = '<div class="empty-small">No articles yet.</div>';
-        return;
-      }
-      historyEl.innerHTML = '';
-      for (const item of history) {
-        const date = item.date ? new Date(item.date).toISOString().slice(0,10) : '';
-        const div = document.createElement('button');
-        div.type = 'button';
-        div.className = 'history-item';
-        div.innerHTML = `
-          <div class="history-title">${escapeHtml(item.title)}</div>
-          <div class="history-meta">${date}</div>
-        `;
-        div.addEventListener('click', () => {
-          const cached = cache.get(item.id);
-          if (cached) {
-            lastArticle = cached;           // switch current
-            renderArticle(cached);
-          } else {
-            // Fallback: fetch by id (server exposes /articles/:id)
-            fetch('/articles/' + encodeURIComponent(item.id))
-              .then(r => r.ok ? r.json() : Promise.reject())
-              .then(a => { cache.set(a.id, a); lastArticle = a; renderArticle(a); })
-              .catch(() => {});
-          }
-        });
-        historyEl.appendChild(div);
-      }
-    }
-
-    async function fetchRandom() {
-      const exclude = Array.from(seen).join(',');
-      const resp = await fetch('/random' + (exclude ? ('?exclude=' + encodeURIComponent(exclude)) : ''));
-      if (resp.status === 404) {
-        root.innerHTML = '<div class="empty">All articles have been shown. Refresh to start over.</div>';
-        btnNextTop.disabled = true;
-        return null;
-      }
-      if (!resp.ok) {
-        root.innerHTML = '<div class="empty">Failed to load an article. Try again.</div>';
-        return null;
-      }
-      return await resp.json();
-    }
-
-    async function onNext() {
-      btnNextTop.disabled = true;
-      try {
-        // Move current article into history BEFORE loading the next
-        if (lastArticle) addToHistory(lastArticle);
-
-        const a = await fetchRandom();
-        if (!a) return;
-        lastArticle = a;
-        cache.set(a.id, a);
-        seen.add(a.id);
-        setSeenBadge();
-        renderArticle(a);
-      } finally {
-        btnNextTop.disabled = false;
-      }
-    }
-
-    // Auto-load a random article on first page open
-    window.addEventListener('DOMContentLoaded', onNext);
-
-    // “Read a new article” button
-    btnNextTop.addEventListener('click', onNext);
-
-    setSeenBadge();
-    renderHistory();
-  </script>
+  <script src="/app.js" defer></script>
 </body>
 </html>
